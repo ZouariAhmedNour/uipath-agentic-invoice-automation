@@ -1,0 +1,16 @@
+# Fichiers generes par UiPath Studio
+.local/
+*.nupkg
+
+# Sorties du robot (regenerees a chaque execution)
+Data/Sortie/
+
+# Secrets locaux : ne jamais commiter
+Config_Secrets.xlsx
+*.secret
+
+# Divers
+~$*.xlsx
+Thumbs.db
+desktop.ini
+__pycache__/
