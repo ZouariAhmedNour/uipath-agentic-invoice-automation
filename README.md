@@ -1,3 +1,67 @@
 # UiPath Agentic Invoice Automation
 
-Robot UiPath de traitement automatique de factures fournisseurs (RPA + IA). Construit étape par étape, une pull request par étape.
+Robot UiPath qui traite automatiquement des factures fournisseurs en PDF : lecture (texte natif ou OCR), extraction des champs, contrôles métier, rangement, suivi Excel et rapport par mail. Les cas à risque sont confiés à un humain (*human-in-the-loop*), et une couche IA (Document Understanding / LLM) vient compléter l'extraction.
+
+> « Agents think, Robots do, People lead »
+
+## Le problème métier
+
+Un comptable reçoit chaque jour des factures PDF. Pour chacune, il recopie le fournisseur, le numéro, la date, le numéro de commande et les montants dans un fichier de suivi, vérifie que tout est cohérent, puis classe la facture ou la met de côté. C'est répétitif, fondé sur des règles, à fort volume et source d'erreurs de saisie : un bon candidat à l'automatisation.
+
+## Ce que fait le robot
+
+1. Parcourt le dossier `Data/Factures_Entrantes`.
+2. Lit le texte de chaque PDF, ou passe par l'OCR si c'est un scan.
+3. Extrait 7 champs : fournisseur, n° facture, date, n° commande, total HT, TVA, total TTC.
+4. Applique les règles métier, dans cet ordre (la première vraie l'emporte) :
+
+| Ordre | Règle | Statut |
+| --- | --- | --- |
+| 1 | Fournisseur absent du référentiel ou inactif | EXCEPTION |
+| 2 | N° de commande absent | EXCEPTION |
+| 3 | HT + TVA ≠ TTC (tolérance 0,01 €) | EXCEPTION |
+| 4 | TTC > 10 000 € | VALIDATION HUMAINE |
+| – | Sinon | OK |
+
+5. Écrit une ligne par facture dans `Data/Sortie/Suivi_Factures.xlsx`.
+6. Range chaque PDF dans `Traitees`, `A_Valider` ou `Exceptions`.
+7. Envoie un rapport récapitulatif par mail.
+
+## Jeu de test
+
+`Data/Factures_Entrantes` contient 8 factures **fictives**, chacune couvrant un cas différent (deux mises en page, une facture scannée). Le corrigé est dans `Data/Resultats_Attendus.xlsx`.
+
+| Facture | Cas | Statut attendu |
+| --- | --- | --- |
+| facture_01 | Atlas Fournitures, correcte | OK |
+| facture_02 | Medina Tech, correcte | OK |
+| facture_03 | Sahel Logistique, autre mise en page | OK |
+| facture_04 | Kairouan Print, sans n° de commande | EXCEPTION |
+| facture_05 | Medina Tech, 12 576,00 € TTC | VALIDATION HUMAINE |
+| facture_06 | Nova Distribution, fournisseur inconnu | EXCEPTION |
+| facture_07 | Atlas Fournitures, TTC incohérent | EXCEPTION |
+| facture_08 | Carthage Office, scannée | OK (via OCR) |
+
+Le jeu peut être régénéré avec `python tools/generate_test_data.py Data` (reportlab, openpyxl, pillow, pdftoppm).
+
+## Stack
+
+UiPath Studio 2025.10 (projet Process, expressions C#, compatibilité Windows), UiPath.PDF (lecture et OCR), Excel, Mail, Orchestrator (Assets, Jobs), Document Understanding et LLM via HTTP Request pour la partie IA.
+
+## Avancement
+
+Le projet est construit étape par étape, une pull request par étape :
+
+- [x] 1. Initialisation : projet Studio, jeu de test, README
+- [ ] 2. Boucle sur les factures du dossier
+- [ ] 3. Extraction des champs (Read PDF Text + regex)
+- [ ] 4. Référentiel fournisseurs et règles métier
+- [ ] 5. Suivi Excel, rangement des fichiers, rapport mail
+- [ ] 6. Gestion des erreurs, configuration externalisée, workflows modulaires
+- [ ] 7. OCR et IA (Document Understanding, LLM)
+- [ ] 8. Documentation PDD / SDD
+
+## Exécuter le projet
+
+1. Ouvrir `project.json` avec UiPath Studio 2025.10 ou plus récent.
+2. Lancer `Main.xaml` (Exécuter le fichier).

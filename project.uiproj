@@ -1,0 +1,6 @@
+{
+  "Name": "Robot_Factures",
+  "ProjectType": "Process",
+  "Description": "Robot UiPath de traitement automatique de factures fournisseurs (RPA + IA)",
+  "MainFile": "Main.xaml"
+}
