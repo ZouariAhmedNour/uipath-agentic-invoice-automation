@@ -53,10 +53,10 @@ UiPath Studio 2025.10 (projet Process, expressions C#, compatibilité Windows), 
 Le projet est construit étape par étape, une pull request par étape :
 
 - [x] 1. Initialisation : projet Studio, jeu de test, README
-- [ ] 2. Boucle sur les factures du dossier
-- [ ] 3. Extraction des champs (Read PDF Text + regex)
-- [ ] 4. Référentiel fournisseurs et règles métier
-- [ ] 5. Suivi Excel, rangement des fichiers, rapport mail
+- [x] 2. Boucle sur les factures du dossier
+- [x] 3. Extraction des champs (Read PDF Text + regex)
+- [x] 4. Référentiel fournisseurs et règles métier
+- [x] 5. Suivi Excel, rangement des fichiers, rapport mail
 - [ ] 6. Gestion des erreurs, configuration externalisée, workflows modulaires
 - [ ] 7. OCR et IA (Document Understanding, LLM)
 - [ ] 8. Documentation PDD / SDD
@@ -65,3 +65,15 @@ Le projet est construit étape par étape, une pull request par étape :
 
 1. Ouvrir `project.json` avec UiPath Studio 2025.10 ou plus récent.
 2. Lancer `Main.xaml` (Exécuter le fichier).
+3. Résultats : `Data/Sortie/Suivi_Factures.xlsx` et les PDF rangés dans `Data/Sortie/Traitees`, `A_Valider`, `Exceptions`.
+
+Résultat sur le jeu de test (avant l'ajout de l'OCR) : 3 OK, 1 en validation humaine, 4 en exception.
+
+### Rapport par mail (optionnel)
+
+Le robot envoie le rapport par SMTP seulement si un fichier `Config_Secrets.xlsx` est présent à la racine du projet. Ce fichier est exclu de Git (`.gitignore`) : il ne doit jamais être commité.
+
+1. Copier `Config_Secrets.example.xlsx` en `Config_Secrets.xlsx`.
+2. Remplir la feuille `Secrets` (serveur, port, adresse, mot de passe d'application, destinataire). Avec Gmail, il faut un mot de passe d'application (validation en deux étapes activée).
+
+Sans ce fichier, le robot fonctionne normalement et écrit simplement dans le log que le mail n'a pas été envoyé. En production, ces identifiants iraient dans un Asset Orchestrator de type Credential.
