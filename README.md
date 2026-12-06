@@ -58,7 +58,8 @@ Le projet est construit étape par étape, une pull request par étape :
 - [x] 4. Référentiel fournisseurs et règles métier
 - [x] 5. Suivi Excel, rangement des fichiers, rapport mail
 - [x] 6. Gestion des erreurs, configuration externalisée, workflows modulaires
-- [ ] 7. OCR et IA (Document Understanding, LLM)
+- [x] 7. OCR des factures scannées (UiPath Document OCR)
+- [ ] 7b. Double extraction par LLM (agent de contrôle)
 - [ ] 8. Documentation PDD / SDD
 
 ## Architecture
@@ -90,9 +91,17 @@ Les seuils sont des paramètres métier : passer `SeuilValidation` à 500 dans `
 
 Résultat sur le jeu de test (avant l'ajout de l'OCR) : 3 OK, 1 en validation humaine, 4 en exception.
 
+### OCR des factures scannées
+
+Quand un PDF ne contient pas de texte (facture scannée), le robot le lit avec **Read PDF With OCR** et le moteur **UiPath Document OCR**. Le texte obtenu passe ensuite dans les mêmes workflows d'extraction et de contrôle que les PDF natifs. La colonne `Source` du suivi indique `Texte natif` ou `OCR`.
+
+Les règles métier servent de garde-fou à l'IA : si l'OCR lit mal un chiffre, le contrôle HT + TVA = TTC classe la facture en exception au lieu de la valider à tort.
+
+Document OCR demande une clé API (gratuite avec un compte UiPath Community, dans Automation Cloud → Admin → Licences). Elle se met dans `Config_Secrets.xlsx`, ligne `DocumentOcrApiKey`. Sans clé, la facture scannée est classée en exception « Scan : OCR non configuré, vérification manuelle ».
+
 ### Rapport par mail (optionnel)
 
-Le robot envoie le rapport par SMTP seulement si un fichier `Config_Secrets.xlsx` est présent à la racine du projet. Ce fichier est exclu de Git (`.gitignore`) : il ne doit jamais être commité.
+Le robot envoie le rapport par SMTP seulement si `Config_Secrets.xlsx` (à la racine du projet) contient les paramètres SMTP. Ce fichier est exclu de Git (`.gitignore`) : il ne doit jamais être commité.
 
 1. Copier `Config_Secrets.example.xlsx` en `Config_Secrets.xlsx`.
 2. Remplir la feuille `Secrets` (serveur, port, adresse, mot de passe d'application, destinataire). Avec Gmail, il faut un mot de passe d'application (validation en deux étapes activée).
