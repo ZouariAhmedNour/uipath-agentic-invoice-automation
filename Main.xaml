@@ -1,4 +1,4 @@
-<Activity mc:Ignorable="sap sap2010" x:Class="Main" sap2010:ExpressionActivityEditor.ExpressionActivityEditor="C#" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mca="clr-namespace:Microsoft.CSharp.Activities;assembly=System.Activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:si="clr-namespace:System.IO;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:upap="clr-namespace:UiPath.PDF.Activities.PDF;assembly=UiPath.PDF.Activities" xmlns:upr="clr-namespace:UiPath.Platform.ResourceHandling;assembly=UiPath.Platform" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Activity mc:Ignorable="sap sap2010" x:Class="Main" sap2010:ExpressionActivityEditor.ExpressionActivityEditor="C#" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mca="clr-namespace:Microsoft.CSharp.Activities;assembly=System.Activities" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:si="clr-namespace:System.IO;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:upap="clr-namespace:UiPath.PDF.Activities.PDF;assembly=UiPath.PDF.Activities" xmlns:upr="clr-namespace:UiPath.Platform.ResourceHandling;assembly=UiPath.Platform" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <TextExpression.NamespacesForImplementation>
     <sco:Collection x:TypeArguments="x:String">
       <x:String>System.Activities</x:String>
@@ -53,6 +53,7 @@
       <AssemblyReference>System.Drawing.Common</AssemblyReference>
       <AssemblyReference>System.Drawing.Primitives</AssemblyReference>
       <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
       <AssemblyReference>System.Net.Mail</AssemblyReference>
       <AssemblyReference>System.ObjectModel</AssemblyReference>
       <AssemblyReference>System.Private.CoreLib</AssemblyReference>
@@ -80,72 +81,6 @@
       <AssemblyReference>UiPath.Platform</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence DisplayName="Traitement des factures">
-    <Sequence.Variables>
-      <Variable x:TypeArguments="x:String" Name="strDossierFactures">
-        <Variable.Default>
-          <mca:CSharpValue x:TypeArguments="x:String">@"Data\Factures_Entrantes"</mca:CSharpValue>
-        </Variable.Default>
-      </Variable>
-      <Variable x:TypeArguments="x:Int32" Name="intNbFactures" Default="0" />
-    </Sequence.Variables>
-    <ui:LogMessage DisplayName="Log - Démarrage" Level="Info">
-      <ui:LogMessage.Message>
-        <InArgument x:TypeArguments="x:Object">
-          <mca:CSharpValue x:TypeArguments="x:Object">"Démarrage du robot de traitement des factures"</mca:CSharpValue>
-        </InArgument>
-      </ui:LogMessage.Message>
-    </ui:LogMessage>
-    <ui:ForEachFileX DisplayName="Pour chaque facture PDF" IncludeSubDirectories="False" OrderBy="NameAscFirst" SkipFolderWithoutPermission="False">
-      <ui:ForEachFileX.Folder>
-        <InArgument x:TypeArguments="x:String">
-          <mca:CSharpValue x:TypeArguments="x:String">strDossierFactures</mca:CSharpValue>
-        </InArgument>
-      </ui:ForEachFileX.Folder>
-      <ui:ForEachFileX.Filter>
-        <InArgument x:TypeArguments="x:String">
-          <mca:CSharpValue x:TypeArguments="x:String">"*.pdf"</mca:CSharpValue>
-        </InArgument>
-      </ui:ForEachFileX.Filter>
-      <ui:ForEachFileX.Body>
-        <ActivityAction x:TypeArguments="si:FileInfo, x:Int32">
-          <ActivityAction.Argument1>
-            <DelegateInArgument x:TypeArguments="si:FileInfo" Name="CurrentFile" />
-          </ActivityAction.Argument1>
-          <ActivityAction.Argument2>
-            <DelegateInArgument x:TypeArguments="x:Int32" Name="CurrentIndex" />
-          </ActivityAction.Argument2>
-          <Sequence DisplayName="Traiter une facture">
-            <ui:LogMessage DisplayName="Log - Facture trouvée" Level="Info">
-              <ui:LogMessage.Message>
-                <InArgument x:TypeArguments="x:Object">
-                  <mca:CSharpValue x:TypeArguments="x:Object">$"Facture trouvée : {CurrentFile.Name}"</mca:CSharpValue>
-                </InArgument>
-              </ui:LogMessage.Message>
-            </ui:LogMessage>
-            <Assign DisplayName="Compter la facture">
-              <Assign.To>
-                <OutArgument x:TypeArguments="x:Int32">
-                  <mca:CSharpReference x:TypeArguments="x:Int32">intNbFactures</mca:CSharpReference>
-                </OutArgument>
-              </Assign.To>
-              <Assign.Value>
-                <InArgument x:TypeArguments="x:Int32">
-                  <mca:CSharpValue x:TypeArguments="x:Int32">intNbFactures + 1</mca:CSharpValue>
-                </InArgument>
-              </Assign.Value>
-            </Assign>
-          </Sequence>
-        </ActivityAction>
-      </ui:ForEachFileX.Body>
-    </ui:ForEachFileX>
-    <ui:LogMessage DisplayName="Log - Total" Level="Info">
-      <ui:LogMessage.Message>
-        <InArgument x:TypeArguments="x:Object">
-          <mca:CSharpValue x:TypeArguments="x:Object">$"{intNbFactures} factures trouvées dans le dossier"</mca:CSharpValue>
-        </InArgument>
-      </ui:LogMessage.Message>
-    </ui:LogMessage>
-  </Sequence>
+  <Sequence DisplayName="Traitement des factures"><Sequence.Variables><Variable x:TypeArguments="x:String" Name="strDossierFactures"><Variable.Default><mca:CSharpValue x:TypeArguments="x:String">@"Data\Factures_Entrantes"</mca:CSharpValue></Variable.Default></Variable><Variable x:TypeArguments="x:Int32" Name="intNbFactures"><Variable.Default><mca:CSharpValue x:TypeArguments="x:Int32">0</mca:CSharpValue></Variable.Default></Variable></Sequence.Variables><ui:LogMessage DisplayName="Log - Démarrage" Level="Info"><ui:LogMessage.Message><InArgument x:TypeArguments="x:Object"><mca:CSharpValue x:TypeArguments="x:Object">"Démarrage du robot de traitement des factures"</mca:CSharpValue></InArgument></ui:LogMessage.Message></ui:LogMessage><ui:ForEachFileX DisplayName="Pour chaque facture PDF" IncludeSubDirectories="False" OrderBy="NameAscFirst" SkipFolderWithoutPermission="False"><ui:ForEachFileX.Folder><InArgument x:TypeArguments="x:String"><mca:CSharpValue x:TypeArguments="x:String">strDossierFactures</mca:CSharpValue></InArgument></ui:ForEachFileX.Folder><ui:ForEachFileX.Filter><InArgument x:TypeArguments="x:String"><mca:CSharpValue x:TypeArguments="x:String">"*.pdf"</mca:CSharpValue></InArgument></ui:ForEachFileX.Filter><ui:ForEachFileX.Body><ActivityAction x:TypeArguments="si:FileInfo, x:Int32"><ActivityAction.Argument1><DelegateInArgument x:TypeArguments="si:FileInfo" Name="CurrentFile" /></ActivityAction.Argument1><ActivityAction.Argument2><DelegateInArgument x:TypeArguments="x:Int32" Name="CurrentIndex" /></ActivityAction.Argument2><Sequence DisplayName="Traiter une facture"><Sequence.Variables><Variable x:TypeArguments="x:String" Name="strTexte" /><Variable x:TypeArguments="x:String" Name="strFournisseur" /><Variable x:TypeArguments="x:String" Name="strNumFacture" /><Variable x:TypeArguments="x:String" Name="strDate" /><Variable x:TypeArguments="x:String" Name="strNumCommande" /><Variable x:TypeArguments="x:String" Name="strHT" /><Variable x:TypeArguments="x:String" Name="strTVA" /><Variable x:TypeArguments="x:String" Name="strTTC" /><Variable x:TypeArguments="x:Decimal" Name="decHT" /><Variable x:TypeArguments="x:Decimal" Name="decTVA" /><Variable x:TypeArguments="x:Decimal" Name="decTTC" /></Sequence.Variables><ui:LogMessage DisplayName="Log - Facture trouvée" Level="Info"><ui:LogMessage.Message><InArgument x:TypeArguments="x:Object"><mca:CSharpValue x:TypeArguments="x:Object">$"Facture trouvée : {CurrentFile.Name}"</mca:CSharpValue></InArgument></ui:LogMessage.Message></ui:LogMessage><Assign DisplayName="Compter la facture"><Assign.To><OutArgument x:TypeArguments="x:Int32"><mca:CSharpReference x:TypeArguments="x:Int32">intNbFactures</mca:CSharpReference></OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:Int32"><mca:CSharpValue x:TypeArguments="x:Int32">intNbFactures + 1</mca:CSharpValue></InArgument></Assign.Value></Assign><ui:ReadPDFText DisplayName="Read PDF Text" FileName="{x:Null}" PreserveFormatting="{x:Null}" ResourceFile="{x:Null}" Range="All"><ui:ReadPDFText.Text><OutArgument x:TypeArguments="x:String"><mca:CSharpReference x:TypeArguments="x:String">strTexte</mca:CSharpReference></OutArgument></ui:ReadPDFText.Text><ui:ReadPDFText.Item><upap:ItemArgument x:TypeArguments="upr:IResource" ResourceFile="{x:Null}"><upap:ItemArgument.FileName><InArgument x:TypeArguments="x:String"><mca:CSharpValue x:TypeArguments="x:String">CurrentFile.FullName</mca:CSharpValue></InArgument></upap:ItemArgument.FileName></upap:ItemArgument></ui:ReadPDFText.Item></ui:ReadPDFText><If DisplayName="Texte vide ?"><If.Condition><InArgument x:TypeArguments="x:Boolean"><mca:CSharpValue x:TypeArguments="x:Boolean">string.IsNullOrWhiteSpace(strTexte)</mca:CSharpValue></InArgument></If.Condition><If.Then><ui:LogMessage DisplayName="Log - Scan détecté" Level="Warn"><ui:LogMessage.Message><InArgument x:TypeArguments="x:Object"><mca:CSharpValue x:TypeArguments="x:Object">$"{CurrentFile.Name} : aucun texte lisible (scan), OCR nécessaire"</mca:CSharpValue></InArgument></ui:LogMessage.Message></ui:LogMessage></If.Then><If.Else><Sequence DisplayName="Extraire les champs"><Assign DisplayName="Fournisseur (1re ligne)"><Assign.To><OutArgument x:TypeArguments="x:String"><mca:CSharpReference x:TypeArguments="x:String">strFournisseur</mca:CSharpReference></OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:String"><mca:CSharpValue x:TypeArguments="x:String">strTexte.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)[0].Trim()</mca:CSharpValue></InArgument></Assign.Value></Assign><Assign DisplayName="N° facture"><Assign.To><OutArgument x:TypeArguments="x:String"><mca:CSharpReference x:TypeArguments="x:String">strNumFacture</mca:CSharpReference></OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:String"><mca:CSharpValue x:TypeArguments="x:String">Regex.Match(strTexte, @"\b(?!PO-)[A-Z]{2,3}-\d[\d-]*\b").Value</mca:CSharpValue></InArgument></Assign.Value></Assign><Assign DisplayName="Date"><Assign.To><OutArgument x:TypeArguments="x:String"><mca:CSharpReference x:TypeArguments="x:String">strDate</mca:CSharpReference></OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:String"><mca:CSharpValue x:TypeArguments="x:String">Regex.Match(strTexte, @"\d{2}/\d{2}/\d{4}").Value</mca:CSharpValue></InArgument></Assign.Value></Assign><Assign DisplayName="N° commande"><Assign.To><OutArgument x:TypeArguments="x:String"><mca:CSharpReference x:TypeArguments="x:String">strNumCommande</mca:CSharpReference></OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:String"><mca:CSharpValue x:TypeArguments="x:String">Regex.Match(strTexte, @"PO-\d+").Value</mca:CSharpValue></InArgument></Assign.Value></Assign><Assign DisplayName="Texte HT"><Assign.To><OutArgument x:TypeArguments="x:String"><mca:CSharpReference x:TypeArguments="x:String">strHT</mca:CSharpReference></OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:String"><mca:CSharpValue x:TypeArguments="x:String">Regex.Match(strTexte, @"Total HT\s*:\s*([\d \u00A0]+,\d{2})").Groups[1].Value</mca:CSharpValue></InArgument></Assign.Value></Assign><Assign DisplayName="Texte TVA"><Assign.To><OutArgument x:TypeArguments="x:String"><mca:CSharpReference x:TypeArguments="x:String">strTVA</mca:CSharpReference></OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:String"><mca:CSharpValue x:TypeArguments="x:String">Regex.Match(strTexte, @"TVA 20%\s*:\s*([\d \u00A0]+,\d{2})").Groups[1].Value</mca:CSharpValue></InArgument></Assign.Value></Assign><Assign DisplayName="Texte TTC"><Assign.To><OutArgument x:TypeArguments="x:String"><mca:CSharpReference x:TypeArguments="x:String">strTTC</mca:CSharpReference></OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:String"><mca:CSharpValue x:TypeArguments="x:String">Regex.Match(strTexte, @"Total TTC\s*:\s*([\d \u00A0]+,\d{2})").Groups[1].Value</mca:CSharpValue></InArgument></Assign.Value></Assign><Assign DisplayName="HT en Decimal"><Assign.To><OutArgument x:TypeArguments="x:Decimal"><mca:CSharpReference x:TypeArguments="x:Decimal">decHT</mca:CSharpReference></OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:Decimal"><mca:CSharpValue x:TypeArguments="x:Decimal">decimal.Parse(strHT.Replace(" ", "").Replace("\u00A0", "").Replace(",", "."), CultureInfo.InvariantCulture)</mca:CSharpValue></InArgument></Assign.Value></Assign><Assign DisplayName="TVA en Decimal"><Assign.To><OutArgument x:TypeArguments="x:Decimal"><mca:CSharpReference x:TypeArguments="x:Decimal">decTVA</mca:CSharpReference></OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:Decimal"><mca:CSharpValue x:TypeArguments="x:Decimal">decimal.Parse(strTVA.Replace(" ", "").Replace("\u00A0", "").Replace(",", "."), CultureInfo.InvariantCulture)</mca:CSharpValue></InArgument></Assign.Value></Assign><Assign DisplayName="TTC en Decimal"><Assign.To><OutArgument x:TypeArguments="x:Decimal"><mca:CSharpReference x:TypeArguments="x:Decimal">decTTC</mca:CSharpReference></OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:Decimal"><mca:CSharpValue x:TypeArguments="x:Decimal">decimal.Parse(strTTC.Replace(" ", "").Replace("\u00A0", "").Replace(",", "."), CultureInfo.InvariantCulture)</mca:CSharpValue></InArgument></Assign.Value></Assign><ui:LogMessage DisplayName="Log - Champs extraits" Level="Info"><ui:LogMessage.Message><InArgument x:TypeArguments="x:Object"><mca:CSharpValue x:TypeArguments="x:Object">$"{CurrentFile.Name} | {strFournisseur} | {strNumFacture} | {strDate} | {strNumCommande} | HT={decHT} | TVA={decTVA} | TTC={decTTC}"</mca:CSharpValue></InArgument></ui:LogMessage.Message></ui:LogMessage></Sequence></If.Else></If></Sequence></ActivityAction></ui:ForEachFileX.Body></ui:ForEachFileX><ui:LogMessage DisplayName="Log - Total" Level="Info"><ui:LogMessage.Message><InArgument x:TypeArguments="x:Object"><mca:CSharpValue x:TypeArguments="x:Object">$"{intNbFactures} factures trouvées dans le dossier"</mca:CSharpValue></InArgument></ui:LogMessage.Message></ui:LogMessage></Sequence>
 
 </Activity>
