@@ -57,9 +57,30 @@ Le projet est construit étape par étape, une pull request par étape :
 - [x] 3. Extraction des champs (Read PDF Text + regex)
 - [x] 4. Référentiel fournisseurs et règles métier
 - [x] 5. Suivi Excel, rangement des fichiers, rapport mail
-- [ ] 6. Gestion des erreurs, configuration externalisée, workflows modulaires
+- [x] 6. Gestion des erreurs, configuration externalisée, workflows modulaires
 - [ ] 7. OCR et IA (Document Understanding, LLM)
 - [ ] 8. Documentation PDD / SDD
+
+## Architecture
+
+| Fichier | Rôle |
+| --- | --- |
+| `Main.xaml` | Orchestration : configuration, référentiel, boucle sur les factures, suivi, rapport |
+| `Workflows/ExtraireDonneesFacture.xaml` | Extraction des 7 champs depuis le texte (regex), exception métier si un montant manque |
+| `Workflows/AppliquerReglesMetier.xaml` | Contrôles métier et décision du statut |
+| `Data/Config.xlsx` | Paramètres : dossiers, fichiers, seuil de validation, tolérance |
+
+### Gestion des erreurs
+
+| Type | Exemple | Traitement |
+| --- | --- | --- |
+| Exception métier (`BusinessRuleException`) | Montant introuvable | Pas de relance, statut EXCEPTION, dossier Exceptions |
+| Erreur système | PDF corrompu, fichier verrouillé | Lecture relancée 3 fois (Retry Scope), puis statut ERREUR SYSTEME ; le lot continue |
+| Erreur fatale | `Config.xlsx` introuvable | Log Fatal et arrêt contrôlé |
+
+Chaque facture est isolée dans un Try Catch : une facture en erreur n'arrête jamais le traitement des autres. Testé avec un faux PDF (`facture_99.pdf`) : classé en ERREUR SYSTEME après 3 tentatives, les 8 autres factures sont traitées normalement.
+
+Les seuils sont des paramètres métier : passer `SeuilValidation` à 500 dans `Config.xlsx` envoie les factures de plus de 500 € en validation humaine, sans toucher au code.
 
 ## Exécuter le projet
 
