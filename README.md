@@ -60,7 +60,7 @@ Le projet est construit étape par étape, une pull request par étape :
 - [x] 6. Gestion des erreurs, configuration externalisée, workflows modulaires
 - [x] 7. OCR des factures scannées (UiPath Document OCR)
 - [ ] 7b. Double extraction par LLM (agent de contrôle)
-- [ ] 8. Documentation PDD / SDD
+- [x] 8. Documentation PDD / SDD (`docs/PDD.md`, `docs/SDD.md`)
 
 ## Architecture
 
